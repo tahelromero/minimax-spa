@@ -14,6 +14,17 @@
 
 Antes de instalar, ten en cuenta que esto es una contribucion de la comunidad: el proyecto se publica tal cual, sin garantia, y bajo la responsabilidad de quien decide usarlo.
 
+<p align="center">
+  <a href="https://github.com/tahelromero/minimax-spa/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/tahelromero/minimax-spa?style=social"></a>
+  <a href="https://github.com/tahelromero/minimax-spa/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tahelromero/minimax-spa"></a>
+</p>
+
+> [!TIP]
+> **Si te sirve, danos una estrella.** El proyecto es nuevo y la visibilidad
+> llega por las estrellas de GitHub: es la unica forma de que alguien que
+> busca "MiniMax Code para Linux" lo encuentre. Un *star* no cuesta nada y
+> ayuda mas que cualquier recomendacion.
+
 - **Port a Linux**: el payload oficial (Electron + `app.asar`) se reutiliza tal cual bajo el runtime de Electron para Linux; los addons nativos se recompilan y **se verifican** antes de publicar.
 - **Interfaz en español**: el port siembra el idioma del sistema y la app arranca en castellano.
 - **Publicación por plataforma**: cada release trae el instalador de cada formato (`.deb` para Debian/Ubuntu, `.rpm` para Fedora/RHEL) más el repositorio APT firmado en `gh-pages`.
@@ -190,6 +201,45 @@ Gracias a cada persona que mande un parche.
 - [Guía de contribución](CONTRIBUTING.md)
 - [Código de conducta](CODE_OF_CONDUCT.md)
 - [Plantilla de pull request](.github/PULL_REQUEST_TEMPLATE.md) y plantillas de issue
+
+## Donaciones
+
+El mantenimiento de este proyecto (reconstruir los paquetes cuando MiniMax
+publica una version nueva, CI, mirror del repositorio APT y tiempo de
+desarrollo) se puede sostener con una aportacion:
+
+| Via | Detalle |
+| --- | --- |
+| PayPal | [paypal.me/tahelromero](https://paypal.me/tahelromero) |
+| USDT | TRC20: `PON_AQUI_TU_DIRECCION_TRC20` |
+
+**Que financian**: el tiempo de desarrollo y la infraestructura (CI y espejo
+del repositorio APT). **No** financian la licencia de MiniMax Code, que es
+software propietario de MiniMax y se distribuye bajo sus propios terminos.
+Aqui **no se vende ni se cobra** por el software de MiniMax: el repositorio
+publica solo herramientas (MIT) y los binarios se construyen desde el build
+oficial.
+
+**Riesgos que conviene conocer antes de aceptar dinero**
+
+- **PayPal admite devoluciones** (*chargebacks*): si alguien paga y luego
+  reclama, el importe puede volver a tu cuenta semanas despues. Para importes
+  altos, considera confirmar la entrega o usar metodos sin devolucion.
+- **USDT enviado a la direccion de un exchange** (por ejemplo la de Binance)
+  puede quedar **congelado** por el propio exchange si el emisor abre una
+  reclamacion o si sus controles antiblanqueo saltan. Es preferible recibir
+  en una **wallet propia** (TRC20, comision casi nula) y moverlo despues por
+  tu cuenta.
+- **Binance P2P** para cobrar a terceros no esta contemplado en sus terminos
+  en la mayoria de regiones, y usarla para cobrar a desconocidos puede
+  terminar con la cuenta bloqueada. Si vas a cobrar por Binance, hazlo desde
+  tu cuenta personal y con importes pequenos y espaziados.
+- **Declara los ingresos** en Venezuela segun corresponda y consulta con un
+  contador: las，视 donate. Si啥 ni esto va a ser un negocio, esto es una
+ rosc. Uno hace las cosas bien.
+- Si prefieres **no exponer tu direccion**, usa un enlace de donate propio
+  (por ejemplo `paypal.me/tahelromero`) y no publiques billeteras personales
+  en issues.
 
 ## Autor
 

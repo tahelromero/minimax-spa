@@ -18,6 +18,7 @@ SUITE="MiniMax Code Linux"
 COMPONENTS="main"
 ARCHES="amd64"
 SIGN_KEY=""
+FLAT_DIR=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -26,6 +27,7 @@ while [ $# -gt 0 ]; do
     --codename)   CODENAME="$2"; shift 2 ;;
     --suite)      SUITE="$2"; shift 2 ;;
     --sign-key)   SIGN_KEY="$2"; shift 2 ;;
+    --flat)       FLAT_DIR="$2"; shift 2 ;;
     *) die "unknown argument: $1" ;;
   esac
 done
@@ -91,6 +93,43 @@ fi
 # directory and file must be world readable.
 find "$OUT" -type d -exec chmod 755 {} +
 find "$OUT" -type f -exec chmod 644 {} +
+
+# --- flat repository -------------------------------------------------------
+# A flat repository keeps the index and the pool side by side at the repository
+# root. That matters on GitHub: the download directory of a release is a stable
+# URL prefix, so that very directory can serve as an APT repository (the .deb
+# sits next to Packages). A git branch cannot do this: GitHub blocks files
+# larger than 100 MB, and the .deb is around 340 MB.
+if [ -n "$FLAT_DIR" ]; then
+  log "building the flat repository in $FLAT_DIR"
+  rm -rf "$FLAT_DIR"
+  mkdir -p "$FLAT_DIR"
+  for f in "$DIST"/*.deb "$DIST"/*.rpm; do
+    [ -e "$f" ] && cp -f "$f" "$FLAT_DIR/"
+  done
+  compgen -G "$FLAT_DIR/*.deb" > /dev/null || die "no .deb to publish in the flat repository"
+
+  # The Filename field must be relative to the repository root.
+  sed -E 's|^Filename: .*/(.*)$|Filename: \1|' \
+    "$OUT/dists/$DIST_NAME/$COMPONENTS/binary-amd64/Packages" > "$FLAT_DIR/Packages"
+  gzip -9kf "$FLAT_DIR/Packages"
+
+  ( cd "$FLAT_DIR" && apt-ftparchive \
+      -o "APT::FTPArchive::Release::Suite=$SUITE" \
+      -o "APT::FTPArchive::Release::Codename=$CODENAME" \
+      -o "APT::FTPArchive::Release::Architectures=$ARCHES" \
+      release . > "$FLAT_DIR/Release" )
+
+  if [ -n "$SIGN_KEY" ]; then
+    gpg --batch --yes --local-user "$SIGN_KEY" --clearsign \
+        -o "$FLAT_DIR/InRelease" "$FLAT_DIR/Release"
+    gpg --batch --yes --local-user "$SIGN_KEY" --detach-sign --armor \
+        -o "$FLAT_DIR/Release.gpg" "$FLAT_DIR/Release"
+  fi
+  find "$FLAT_DIR" -type d -exec chmod 755 {} +
+  find "$FLAT_DIR" -type f -exec chmod 644 {} +
+  log "flat repository ready in $FLAT_DIR"
+fi
 
 log "repository ready at $OUT"
 find "$OUT" -maxdepth 3 -type d | sort
