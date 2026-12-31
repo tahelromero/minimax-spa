@@ -34,12 +34,18 @@ fi
 
 mkdir -p "$BUILD" "$DIST"
 
-log "building the Linux payload from the official .dmg"
-rm -rf "$BUILD/payload"
-MMX_APP_ID=com.minimax.agent "$VENDOR/install.sh" --dmg "$DMG" --install-dir "$BUILD/payload"
+# MMX_REUSE_PAYLOAD=1 reuses an existing build/payload and only re-renders the
+# templates and re-packages. Useful when iterating on packaging metadata.
+if [ "${MMX_REUSE_PAYLOAD:-0}" = "1" ] && [ -f "$BUILD/payload/build-info.json" ]; then
+  log "reusing the existing payload in $BUILD/payload"
+else
+  log "building the Linux payload from the official .dmg"
+  rm -rf "$BUILD/payload"
+  MMX_APP_ID=com.minimax.agent "$VENDOR/install.sh" --dmg "$DMG" --install-dir "$BUILD/payload"
 
-log "installing and verifying native addons"
-"$ROOT/scripts/native-fix.sh" "$BUILD/payload"
+  log "installing and verifying native addons"
+  "$ROOT/scripts/native-fix.sh" "$BUILD/payload"
+fi
 
 ELECTRON_VERSION="$(python3 -c "
 import json,sys;print(json.load(open(sys.argv[1]))['electron_version'])
@@ -52,8 +58,8 @@ mkdir -p "$BUILD/scripts"
 render() { perl -pe 's/\$\{(\w+)\}/defined $ENV{$1} ? $ENV{$1} : ""/ge' "$1" > "$2"; }
 
 PKG_NAME="$PKG_NAME" PKG_MAINTAINER="$PKG_MAINTAINER" DISPLAY="MiniMax Code" WMCLASS="minimax-code" \
-INSTALL_PREFIX="/opt/$PKG_NAME" VERSION="$PKG_VERSION" ELECTRON_VERSION="$ELECTRON_VERSION" \
-NFPM_ARCH="amd64" \
+INSTALL_PREFIX="/opt/$PKG_NAME" VERSION="$UPSTREAM_VERSION" RELEASE="$PKG_VERSION_SUFFIX" \
+ELECTRON_VERSION="$ELECTRON_VERSION" NFPM_ARCH="amd64" \
   render "$ROOT/packaging/nfpm.yaml.tmpl" "$BUILD/nfpm.yaml"
 
 PKG_NAME="$PKG_NAME" DISPLAY="MiniMax Code" WMCLASS="minimax-code" INSTALL_PREFIX="/opt/$PKG_NAME" \

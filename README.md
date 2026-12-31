@@ -1,118 +1,162 @@
-# minimax-code-linux
+# minimax-spa
 
-Paquetes Linux no oficiales de **MiniMax Code** (el agente de programación de
-escritorio de MiniMax) y un **repositorio APT firmado** para instalarlo con
-`apt install`.
+**Port no oficial de [MiniMax Code](https://agent.minimax.io) a Linux, con la interfaz en español (castellano) y un repositorio APT firmado** para instalarlo con `apt install`.
 
 > [!IMPORTANT]
-> Proyecto **no oficial**. MiniMax Code es © MiniMax y es software
-> propietario. Este repositorio publica únicamente las *herramientas* de
-> empaquetado (MIT). Lee [`NOTICE.md`](NOTICE.md) antes de redistribuir.
+> Proyecto **no oficial**, sin afiliación con MiniMax. **MiniMax Code es © MiniMax** y es software propietario: este repositorio publica solo las *herramientas* de empaquetado (MIT). Lee [`NOTICE.md`](NOTICE.md) antes de redistribuir los binarios.
 
-## Qué resuelve
+- **Port a Linux**: el payload oficial (Electron + `app.asar`) se reutiliza tal cual bajo el runtime de Electron para Linux; los addons nativos se recompilan y **se verifican** antes de publicar.
+- **Interfaz en español**: el port siembra el idioma del sistema y la app arranca en castellano.
+- **Publicación por plataforma**: cada release trae el instalador de cada formato (`.deb` para Debian/Ubuntu, `.rpm` para Fedora/RHEL) más el repositorio APT firmado en `gh-pages`.
+- **Seguimiento de upstream**: el CI revisa cada 6 h si MiniMax publicó una versión nueva y reconstruye solo si corresponde.
 
-La app de escritorio de MiniMax Code se publica oficialmente solo para macOS y
-Windows. Como es una aplicación **Electron**, casi todo su contenido es
-JavaScript agnóstico de plataforma, así que el payload se puede reutilizar tal
-cual sobre el runtime de Electron para Linux.
+## Estado del port
 
-Este repositorio automatiza esa conversión y además **verifica los addons
-nativos**, que es donde fallan los empaquetados automáticos (ver
-[Corrección del bug de `better-sqlite3`](#corrección-del-bug-de-better-sqlite3)).
+| Aspecto | Estado |
+| --- | --- |
+| Linux x86_64 (Debian/Ubuntu/Fedora) | ✅ `.deb` y `.rpm` |
+| Español (castellano) | ✅ catálogo `es` incluido y seleccionado por defecto |
+| ARM64 / aarch64 | ❌ el payload oficial no lo provee |
+| Computer Use | ❌ el upstream lo restringe a `darwin/win32` |
+| Auto-updater de la app | ❌ en Linux las actualizaciones llegan por APT |
+| Sesiones, skills, plugins, memoria | ✅ compartidos con el CLI (`~/.minimax`) |
 
-## Instalación vía APT
+## Instalación
+
+### 1. APT (repositorio firmado) — recomendado
 
 ```bash
-# 1. Clave pública del repositorio
-curl -fsSL https://<tu-host>/keys/minimax-code-archive-keyring.asc \
+# Clave pública del repositorio
+curl -fsSL https://<TU-USUARIO>.github.io/minimax-spa/keys/minimax-code-archive-keyring.asc \
   | sudo tee /etc/apt/keyrings/minimax-code-archive-keyring.asc >/dev/null
 
-# 2. Fuente del repositorio
-echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://<tu-host> stable main' \
+# Fuente del repositorio
+echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://<TU-USUARIO>.github.io/minimax-spa stable main' \
   | sudo tee /etc/apt/sources.list.d/minimax-code.list
 
-# 3. Instalar
+# Instalar
 sudo apt update
 sudo apt install minimax-code
 ```
 
-La versión que publica este repo es `3.1.31-1+local1`, que ordena **por
-encima** de la del paquete comunitario (`3.1.31-1`): `apt install` reemplaza
-el paquete anterior sin necesidad de desinstalarlo.
+La versión que publica este repo es `3.1.31-1+local1`, que ordena **por encima** de la del paquete comunitario (`3.1.31-1`): `apt install` lo reemplaza sin desinstalar nada.
+
+### 2. `.deb` directo (Debian, Ubuntu, Mint, Pop!_OS)
+
+Descarga el `.deb` desde la sección [Releases](#releases) y:
+
+```bash
+sha256sum --ignore-missing -c checksums_minimax-code_3.1.31_amd64.txt
+sudo apt install ./minimax-code_3.1.31_amd64.deb
+```
+
+### 3. `.rpm` directo (Fedora, RHEL, openSUSE)
+
+```bash
+sudo dnf install ./minimax-code-3.1.31.x86_64.rpm
+```
+
+En otras distribuciones con `rpm` los nombres de las librerías difieren: instala con `--nodeps` y assure las equivalentes (GTK3, NSS, ALSA, libXScrnSaver, libXtst, libsecret, at-spi2, mesa-libgbm).
+
+### 4. Homebrew (Linuxbrew)
+
+Este repo incluye un *cask* para Homebrew:
+
+```bash
+brew install --cask <TU-USUARIO>/minimax-spa/minimax-code
+```
+
+Equivale a `apt install` del `.deb`; el cask vive en [`Casks/minimax-code.rb`](Casks/minimax-code.rb) y apunta al `.deb` del release publicado.
+
+### 5. Solo el CLI open source (sin GUI)
+
+El terminal de `mcode` es open source (MIT) y va por separado:
+
+```bash
+curl -fsSL https://filecdn.minimax.chat/public/install.sh | bash
+```
+
+## Releases
+
+Cada versión publicada genera un release con un instalador por plataforma:
+
+| Artefacto | Plataforma |
+| --- | --- |
+| `minimax-code_<versión>_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS y derivados |
+| `minimax-code-<versión>.x86_64.rpm` | Fedora, RHEL, openSUSE |
+| `checksums_minimax-code_<versión>_amd64.txt` | sums SHA-256 de verificación |
+
+Además, el repositorio APT firmado se publica en la rama `gh-pages` y queda disponible en:
+
+```text
+https://<TU-USUARIO>.github.io/minimax-spa/
+```
+
+**Seguimiento de actualizaciones**: `.github/workflows/build.yml` consulta el manifiesto oficial cada 6 horas; si hay una versión nueva, reconstruye y publica el release. La clave de firma se inyecta como secreto `APT_SIGNING_KEY` del repositorio.
 
 ## Compilar desde el código
 
-Requisitos: `curl`, 7-Zip ≥ 24.01 (`7zz` o `7z`), `perl`, `python3`,
-`node`/`npm`, `g++`, `make`, `nfpm`.
+Requisitos: `curl`, 7-Zip ≥ 24.01 (`7zz` o `7z`), `perl`, `python3`, `node`/`npm`, `g++`, `make`, `go` (opcional, para el cliente *session-transfer*) y `nfpm`.
 
 ```bash
-git clone <este-repo> && cd minimax-code-linux
+git clone https://github.com/<TU-USUARIO>/minimax-spa.git && cd minimax-spa
 
-# Construye .deb y .rpm desde el .dmg oficial
-./scripts/build.sh                       # usa la última versión publicada
-./scripts/build.sh 3.1.31                # fija la versión
+./scripts/build.sh                 # última versión publicada
+./scripts/build.sh 3.1.31          # versión concreta
 
-# Genera el repositorio APT firmado
 export GNUPGHOME="$PWD/.gnupg"
 ./scripts/apt-repo.sh --out apt-repo --sign-key <FINGERPRINT>
 
-# Publica por rsync/ssh
-./scripts/publish.sh --repo apt-repo --host user@host --path /srv/apt
+GITHUB_TOKEN=... ./scripts/publish-github.sh --repo minimax-spa
 ```
 
 ## Corrección del bug de `better-sqlite3`
 
 El pipeline comunitario instala `better-sqlite3` con
 `npm_config_runtime=electron npm_config_target=<versión>`, confiando en que
-`prebuild-install` resuelva el binario precompilado. Cuando esa resolución
-falla, `npm install` **igual termina con código 0** y el módulo se publica
-**sin binario compilado**. La app arranca y muere después con:
+`prebuild-install` resuelva el binario. Cuando esa resolución falla, `npm install`
+**igual termina con código 0** y el módulo se publica **sin binario compilado**:
+la app arranca y muere después con
 
 ```
-utility_runtime_initialization failed: Error: current_local_runtime_v2 migration_failed:
-sqlite:runtime-state:open:Could not locate the bindings file. Tried: |
- -> .../node_modules/better-sqlite3/build/Release/better_sqlite3.node
+utility_runtime_initialization failed: ... Could not locate the bindings file. Tried: |
+ -> .../better-sqlite3/build/Release/better_sqlite3.node
 ```
 
-`scripts/native-fix.sh` corrige esto: consulta el ABI oficial de Electron en
-`releases.electronjs.org`, descarga el prebuild exacto
-(`better-sqlite3-vX.Y.Z-electron-v<ABI>-linux-x64.tar.gz`), lo instala en la
-ruta que el runtime busca y **aborta la compilación** si algún addon nativo
-crítico sigue faltando. El paquete publicado nunca lleva la app rota.
+`scripts/native-fix.sh` lo corrige: consulta el ABI oficial de Electron en
+`releases.electronjs.org`, instala el prebuild exacto
+(`better-sqlite3-vX.Y.Z-electron-v<ABI>-linux-x64.tar.gz`) en la ruta que el
+runtime busca y **aborta la compilación** si algún addon crítico sigue faltando.
+Un release publicado nunca lleva la app rota.
 
 ## Idiomas
 
-El payload trae traducciones para `en`, `es`, `zh-Hans`, `ru`, `de`,
-`pt-BR`, `fr`, `it`, `ja`, `ko`, `pl` y `tr`. La app usa la configuración
-`config.language` del cliente de escritorio:
+La app trae traducciones de `en`, `es`, `zh-Hans`, `ru`, `de`, `pt-BR`,
+`fr`, `it`, `ja`, `ko`, `pl` y `tr`. La interfaz se resuelve en este orden:
+preferencia de la cuenta → `config.language` del cliente → locale del sistema.
+
+Este port siembra `config.language` con el locale del sistema en el primer
+arranque, de modo que una instalación en español ya arranca en español:
 
 ```bash
 # ~/.config/MiniMax/minimax-agent-config.json
 {"config": {"language": "es"}}
 ```
 
-El wrapper de este repo siembra ese archivo en el primer arranque usando el
-locale del sistema, así que una instalación en español ya arranca en español.
 También se puede cambiar en *Ajustes → Idioma*.
-
-## Limitaciones conocidas
-
-- Solo **x86_64** (ARM64/aarch64 no está soportado por el payload oficial).
-- **Computer Use** no funciona en Linux: el código lo restringe a
-  `darwin/win32` y el empaquetado no puede habilitarlo.
-- Sin auto-updater propio: las actualizaciones llegan por APT.
-- En GNOME hace falta la extensión *AppIndicator and KStatusNotifierItem Support*
-  para el icono de bandeja.
 
 ## Estructura
 
 ```
-scripts/build.sh       Construye .deb/.rpm desde el .dmg oficial
-scripts/native-fix.sh   Instala y verifica los addons nativos (bug de sqlite)
-scripts/apt-repo.sh     Genera el repo APT con InRelease firmado
-scripts/publish.sh      Publica por rsync/ssh
-packaging/              Plantillas nfpm, .desktop, wrapper y scripts dpkg
-vendor/                 Scripts del proyecto comunitario (MIT), con atribución
+scripts/build.sh            Construye .deb/.rpm desde el .dmg oficial
+scripts/native-fix.sh        Instala y verifica los addons nativos (fix de sqlite)
+scripts/apt-repo.sh          Genera el repo APT con InRelease firmado
+scripts/publish-github.sh    Crea el repo en GitHub y publica APT en gh-pages
+scripts/publish.sh           Publica por rsync/ssh a un servidor propio
+packaging/                  Plantillas nfpm, .desktop, wrapper y scripts dpkg
+Casks/                      Cask de Homebrew
+vendor/                     Scripts del proyecto comunitario (MIT), con atribución
+docs/HOSTING.md             Opciones de hosting del repositorio APT
 ```
 
 ## Autor
@@ -121,14 +165,28 @@ vendor/                 Scripts del proyecto comunitario (MIT), con atribución
 
 ## Créditos
 
-- [MiniMax-AI/minimax-code](https://github.com/MiniMax-AI/minimax-code) — el
-  runtime open source (TUI, CLI, SDKs, ACP) sobre el que corre la app.
-- [unfallenwill/minimax-code-linux](https://github.com/unfallenwill/minimax-code-linux)
-  — el proyecto comunitario que inició la conversión a Linux; este repo
-  automatiza, corrige y publica vía APT.
+- [MiniMax-AI/minimax-code](https://github.com/MiniMax-AI/minimax-code) — el runtime open source (TUI, CLI, SDKs, ACP) sobre el que corre la app.
+- [unfallenwill/minimax-code-linux](https://github.com/unfallenwill/minimax-code-linux) — el proyecto comunitario que inició la conversión a Linux; este repo la automatiza, la corrige, la internacionaliza y la publica vía APT.
+
+## Verificado en esta máquina
+
+Prueba completa ejecutada sobre **Ubuntu 26.04.1 LTS x86_64**:
+
+```bash
+apt-get update                                     # InRelease firmado aceptado, sin errores
+apt-cache policy minimax-code                     # candidato: 0:3.1.31-1+local1 (nuestro repo)
+apt-get install minimax-code                      # 3.1.31-1 -> 3.1.31-1+local1, 344 MB descargados
+```
+
+La app instalada por `apt` arranca y completa el arranque del runtime local
+(`[UtilityRuntime] ready`, etapa `sqlite-ready`), sin el error de bindings de
+`better-sqlite3`.
+
+Pendiente de verificar en otro entorno (no disponible aquí): el *cask* de
+Homebrew sobre Linuxbrew, la ejecución del CI en GitHub y la publicación del
+repositorio APT en `gh-pages`.
 
 ## Licencia
 
 Herramientas de empaquetado: **MIT** ([`LICENSE`](LICENSE)).
-Aplicación empaquetada: **propiedad de MiniMax**, sin licencia abierta
-(`NOTICE.md`).
+Aplicación empaquetada: **propiedad de MiniMax**, sin licencia abierta (`NOTICE.md`).

@@ -49,13 +49,16 @@ if ! compgen -G "$OUT/pool/main/m/$PKG_NAME/*.deb" > /dev/null; then
 fi
 
 log "generating Packages indexes"
+# apt-ftparchive must run from inside the repository root: otherwise the
+# "Filename:" field becomes an absolute path and apt resolves it relative to
+# the repository root again, producing a doubled path and a failed download.
 for arch in $ARCHES; do
-  dir="$OUT/dists/$DIST_NAME/$COMPONENTS/binary-$arch"
-  mkdir -p "$dir"
-  apt-ftparchive --arch "$arch" packages "$OUT/pool/main" > "$dir/Packages"
-  gzip -9kf "$dir/Packages"
-  cp -f "$dir/Packages" "$dir/Packages.xz" 2>/dev/null || true
-  apt-ftparchive --arch "$arch" release "$OUT/dists/$DIST_NAME" > "$dir/Release" 2>/dev/null || true
+  dir="dists/$DIST_NAME/$COMPONENTS/binary-$arch"
+  mkdir -p "$OUT/$dir"
+  ( cd "$OUT" && apt-ftparchive --arch "$arch" packages pool/main > "$dir/Packages" )
+  gzip -9kf "$OUT/$dir/Packages"
+  cp -f "$OUT/$dir/Packages" "$OUT/$dir/Packages.xz" 2>/dev/null || true
+  apt-ftparchive --arch "$arch" release "$OUT/dists/$DIST_NAME" > "$OUT/$dir/Release" 2>/dev/null || true
 done
 
 log "generating the Release file"
@@ -83,6 +86,11 @@ if [ -n "$SIGN_KEY" ]; then
 else
   warn "no --sign-key given: the repository will be UNSIGNED (apt will refuse it)"
 fi
+
+# apt fetches repository files as the unprivileged "_apt" user, so every
+# directory and file must be world readable.
+find "$OUT" -type d -exec chmod 755 {} +
+find "$OUT" -type f -exec chmod 644 {} +
 
 log "repository ready at $OUT"
 find "$OUT" -maxdepth 3 -type d | sort
