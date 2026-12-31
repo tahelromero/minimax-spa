@@ -213,7 +213,7 @@ desarrollo) se puede sostener con una aportacion:
 | Via | Detalle |
 | --- | --- |
 | PayPal | [paypal.me/tahelromero](https://paypal.me/tahelromero) |
-| USDT | TRC20: `PON_AQUI_TU_DIRECCION_TRC20` |
+| USDT | BEP20 (BNB Smart Chain): `PENDIENTE_DIRECCION_BEP20` |
 
 **Que financian**: el tiempo de desarrollo y la infraestructura (CI y espejo
 del repositorio APT). **No** financian la licencia de MiniMax Code, que es
@@ -230,12 +230,16 @@ oficial.
 - **USDT enviado a la direccion de un exchange** (por ejemplo la de Binance)
   puede quedar **congelado** por el propio exchange si el emisor abre una
   reclamacion o si sus controles antiblanqueo saltan. Es preferible recibir
-  en una **wallet propia** (TRC20, comision casi nula) y moverlo despues por
+  en una **wallet propia** (BEP20/BSC, comision casi nula) y moverlo despues por
   tu cuenta.
 - **Binance P2P** para cobrar a terceros no esta contemplado en sus terminos
   en la mayoria de regiones, y usarla para cobrar a desconocidos puede
   terminar con la cuenta bloqueada. Si vas a cobrar por Binance, hazlo desde
   tu cuenta personal y con importes pequenos y espaziados.
+- **La red importa**: la direccion de arriba es **BEP20 (BNB Smart Chain)**.
+  USDT enviado por otra red (TRC20, ERC-20...) no llega a destino y se pierde
+  sin remedio. Envia siempre una prueba pequena antes de mover importes
+  grandes, y avisa en este README si cambias de direccion o de exchange.
 - **Declara los ingresos** en Venezuela segun corresponda y consulta con un
   contador: las donaciones declaran ingresos y, segun el caso, pueden tributar.
   Si esto va en serio, conviene hablarlo con un contador antes de empezar
