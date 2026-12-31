@@ -1,0 +1,28 @@
+name: Solicitud de funcion
+description: Mejora del pipeline, del repo APT o del port
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Pipeline de empaquetado
+        - Repositorio APT
+        - Addons nativos
+        - Integracion con el CI
+        - Documentacion
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Que habria que cambiar y por que
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas

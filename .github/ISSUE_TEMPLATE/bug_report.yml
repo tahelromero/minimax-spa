@@ -1,0 +1,46 @@
+name: Reporte de error
+description: Algo no funciona en el port a Linux
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version de MiniMax Code
+      description: Se ve en Ajustes -> General, o en el titulo de la ventana
+      placeholder: "3.1.31"
+    validations:
+      required: true
+  - type: dropdown
+    id: distro
+    attributes:
+      label: Distribucion
+      options:
+        - Ubuntu
+        - Debian
+        - Fedora
+        - openSUSE
+        - Linux Mint
+        - Arch
+        - Otra
+    validations:
+      required: true
+  - type: input
+    id: arch
+    attributes:
+      label: Arquitectura
+      placeholder: "x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Que ocurre
+      description: Que esperabas y que paso en su lugar
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Registro
+      description: Salida de ~/.config/MiniMax/logs/main-<fecha>.log
+      render: shell

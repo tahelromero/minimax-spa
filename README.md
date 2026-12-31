@@ -159,6 +159,16 @@ vendor/                     Scripts del proyecto comunitario (MIT), con atribuci
 docs/HOSTING.md             Opciones de hosting del repositorio APT
 ```
 
+## Contribuir
+
+El proyecto acepta contribuciones de terceros: correcciones del pipeline,
+soporte para nuevas distribuciones o arquitecturas, mejoras del repositorio
+APT y documentacion.
+
+- [Guía de contribución](CONTRIBUTING.md)
+- [Código de conducta](CODE_OF_CONDUCT.md)
+- [Plantilla de pull request](.github/PULL_REQUEST_TEMPLATE.md) y plantillas de issue
+
 ## Autor
 
 **Tahel Romero Casanova** — <tahel.romero@gmail.com>
