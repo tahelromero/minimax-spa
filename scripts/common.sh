@@ -26,6 +26,7 @@ ELECTRON_RELEASES_JSON="${ELECTRON_RELEASES_JSON:-https://releases.electronjs.or
 # Package identity. The revision suffix sorts after the community package
 # (3.1.31-1) so "apt install minimax-code" upgrades it in place.
 PKG_NAME="${PKG_NAME:-minimax-code}"
+PKG_MAINTAINER="${PKG_MAINTAINER:-Tahel Romero Casanova <tahel.romero@gmail.com>}"
 PKG_VERSION_SUFFIX="${PKG_VERSION_SUFFIX:-1+local1}"
 
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }

@@ -115,6 +115,10 @@ packaging/              Plantillas nfpm, .desktop, wrapper y scripts dpkg
 vendor/                 Scripts del proyecto comunitario (MIT), con atribución
 ```
 
+## Autor
+
+**Tahel Romero Casanova** — <tahel.romero@gmail.com>
+
 ## Créditos
 
 - [MiniMax-AI/minimax-code](https://github.com/MiniMax-AI/minimax-code) — el

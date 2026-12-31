@@ -1,5 +1,10 @@
 # NOTICE
 
+## Autoría
+
+Las herramientas de este repositorio fueron creadas y son mantenidas por
+**Tahel Romero Casanova** (<tahel.romero@gmail.com>).
+
 ## Software attribution
 
 **MiniMax Code is © MiniMax.** All rights, title, and interest in and to the

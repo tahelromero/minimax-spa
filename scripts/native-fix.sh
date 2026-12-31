@@ -57,7 +57,7 @@ critical_natives=(
   "@mariozechner/clipboard-linux-x64-gnu:clipboard.linux-x64-gnu.node"
   "@ubjs/node-linux-x64-gnu:uniffi-runtime-napi.linux-x64-gnu.node"
   "@esbuild/linux-x64:bin/esbuild"
-  "@vscode/ripgrep-linux-x64:rg"
+  "@vscode/ripgrep-linux-x64:bin/rg"
 )
 
 verify_natives() {

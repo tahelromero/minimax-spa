@@ -51,7 +51,7 @@ log "packaging $PKG_NAME $PKG_VERSION (Electron $ELECTRON_VERSION)"
 mkdir -p "$BUILD/scripts"
 render() { perl -pe 's/\$\{(\w+)\}/defined $ENV{$1} ? $ENV{$1} : ""/ge' "$1" > "$2"; }
 
-PKG_NAME="$PKG_NAME" DISPLAY="MiniMax Code" WMCLASS="minimax-code" \
+PKG_NAME="$PKG_NAME" PKG_MAINTAINER="$PKG_MAINTAINER" DISPLAY="MiniMax Code" WMCLASS="minimax-code" \
 INSTALL_PREFIX="/opt/$PKG_NAME" VERSION="$PKG_VERSION" ELECTRON_VERSION="$ELECTRON_VERSION" \
 NFPM_ARCH="amd64" \
   render "$ROOT/packaging/nfpm.yaml.tmpl" "$BUILD/nfpm.yaml"
