@@ -10,6 +10,14 @@ BUILD="$ROOT/build"
 DIST="$ROOT/dist"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/minimax-code-linux"
 
+# The upstream install.sh extracts the .dmg with mktemp -d, which lands in /tmp.
+# On many systems /tmp is a small tmpfs, and the DMG (~900 MB) plus the staged
+# payload (>1 GB) do not fit -> 7zz fails with errno=122 (disk quota exceeded)
+# and the Electron version can no longer be detected from the app bundle.
+# Keep all temporary work on the real filesystem instead.
+export TMPDIR="$BUILD/tmp"
+mkdir -p "$TMPDIR"
+
 # Upstream endpoints (overseas / global edition).
 UPSTREAM_MANIFEST_BASE="${MMX_MANIFEST_BASE:-https://file.cdn.minimax.io/public/minimax-agent-prod/release}"
 UPSTREAM_LATEST_YML="$UPSTREAM_MANIFEST_BASE/latest-mac.yml"

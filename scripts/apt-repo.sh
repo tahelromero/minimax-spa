@@ -42,6 +42,12 @@ rm -f "$OUT/pool/main/m/$PKG_NAME"/*.deb "$OUT/pool/main/m/$PKG_NAME"/*.rpm
 cp -f "$DIST"/*.deb "$OUT/pool/main/m/$PKG_NAME/" 2>/dev/null || true
 cp -f "$DIST"/*.rpm "$OUT/pool/main/m/$PKG_NAME/" 2>/dev/null || true
 
+# An empty repository is worse than no repository: apt would silently find no
+# candidate package. Fail loudly instead.
+if ! compgen -G "$OUT/pool/main/m/$PKG_NAME/*.deb" > /dev/null; then
+  die "no .deb found in $DIST - nothing to publish (run scripts/build.sh first)"
+fi
+
 log "generating Packages indexes"
 for arch in $ARCHES; do
   dir="$OUT/dists/$DIST_NAME/$COMPONENTS/binary-$arch"
