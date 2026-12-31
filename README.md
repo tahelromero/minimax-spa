@@ -173,7 +173,7 @@ También se puede cambiar en *Ajustes → Idioma*.
 scripts/build.sh            Construye .deb/.rpm desde el .dmg oficial
 scripts/native-fix.sh        Instala y verifica los addons nativos (fix de sqlite)
 scripts/apt-repo.sh          Genera el repo APT con InRelease firmado
-scripts/publish-github.sh    Crea el repo en GitHub y publica APT en gh-pages
+scripts/publish-github.sh    Crea el repo en GitHub y publica el APT rodante
 scripts/publish.sh           Publica por rsync/ssh a un servidor propio
 packaging/                  Plantillas nfpm, .desktop, wrapper y scripts dpkg
 Casks/                      Cask de Homebrew
@@ -267,9 +267,12 @@ La app instalada por `apt` arranca y completa el arranque del runtime local
 (`[UtilityRuntime] ready`, etapa `sqlite-ready`), sin el error de bindings de
 `better-sqlite3`.
 
+Verificado en esta máquina: la instalación con `apt` desde el release
+rodante `apt` (firma del índice comprobada con un keyring limpio) y el
+arranque de la app con el runtime local en estado `sqlite-ready`.
+
 Pendiente de verificar en otro entorno (no disponible aquí): el *cask* de
-Homebrew sobre Linuxbrew, la ejecución del CI en GitHub y la publicación del
-repositorio APT en `gh-pages`.
+Homebrew sobre Linuxbrew y la ejecución del CI en GitHub.
 
 ## Licencia
 

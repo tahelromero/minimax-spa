@@ -3,31 +3,43 @@
 El repositorio generado por `scripts/apt-repo.sh` es estático: sirve por
 HTTP(S) o `file://`. Opciones, de más simple a más elaborated.
 
-## 1. GitHub Pages (recomendado)
+## 1. Release rodante de GitHub (recomendado)
 
-El CI ([`.github/workflows/build.yml`](../.github/workflows/build.yml)) ya
-publica el repositorio en la rama `gh-pages` mediante
-`peaceiris/actions-gh-pages`. Queda servido en:
+El CI ([`.github/workflows/build.yml`](../.github/workflows/build.yml)) publica
+el repositorio APT plano como assets del release rodante `apt`. El directorio
+de descarga de un release de GitHub es un prefijo URL estable en el que
+conviven el índice firmado y los paquetes:
 
 ```text
-https://<usuario>.github.io/minimax-code-linux/
+https://github.com/<usuario>/<repo>/releases/download/apt/
 ```
 
 En el cliente:
 
 ```bash
-curl -fsSL https://<usuario>.github.io/minimax-code-linux/keys/minimax-code-archive-keyring.asc \
+curl -fsSL https://github.com/<usuario>/<repo>/releases/download/apt/minimax-code-archive-keyring.asc \
   | sudo tee /etc/apt/keyrings/minimax-code-archive-keyring.asc >/dev/null
 
-echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://<usuario>.github.io/minimax-code-linux stable main' \
+echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://github.com/<usuario>/<repo>/releases/download/apt/ ./' \
   | sudo tee /etc/apt/sources.list.d/minimax-code.list
 
 sudo apt update && sudo apt install minimax-code
 ```
 
-Requisitos: que `apt` confíe en HTTPS (ya viene por defecto) y que el
-repositorio se serves con el prefijo correcto — si publicas en
-`<usuario>.github.io/<repo>/`, la URL del repo debe incluir `<repo>`.
+El `./` final es obligatorio: `apt` resuelve los `Filename:` del índice de
+forma relativa a la raíz del repositorio y no admite URLs absolutas en ese
+campo.
+
+### Por qué no una rama de git
+
+Una rama de GitHub no puede alojar el `.deb` (343 MB): git en GitHub bloquea
+los archivos de más de 100 MB. El directorio de descarga de un release sí
+admite archivos de hasta 2 GB y su URL no cambia al republicar el release, que
+es justo lo que necesita un repositorio APT plano.
+
+El layout estándar `dists/<dist>/...` sigue generándose en `apt-repo/` para
+quien quiera servirlo desde su propio servidor (opción 2), donde no hay
+límite de tamaño por archivo.
 
 ## 2. Servidor propio (rsync/ssh)
 

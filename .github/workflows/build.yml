@@ -130,9 +130,9 @@ jobs:
               --notes "Repositorio APT plano: indice y paquetes en el mismo directorio." \
               build/flat-repo/*
           fi
-      - name: Publish the repository layout to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./apt-repo
-          publish_branch: gh-pages
+      # NOTE: the repository is NOT published to a gh-pages branch on purpose.
+      # A git branch cannot hold the .deb (343 MB): GitHub blocks files over
+      # 100 MB. The download directory of a release allows up to 2 GB and keeps
+      # a stable URL when the release is republished, which is exactly what a
+      # flat APT repository needs. The standard dists/ layout is still built
+      # into apt-repo/ for anyone who wants to serve it from their own server.
