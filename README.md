@@ -235,8 +235,9 @@ oficial.
   terminar con la cuenta bloqueada. Si vas a cobrar por Binance, hazlo desde
   tu cuenta personal y con importes pequenos y espaziados.
 - **Declara los ingresos** en Venezuela segun corresponda y consulta con un
-  contador: las，视 donate. Si啥 ni esto va a ser un negocio, esto es una
- rosc. Uno hace las cosas bien.
+  contador: las donaciones declaran ingresos y, segun el caso, pueden tributar.
+  Si esto va en serio, conviene hablarlo con un contador antes de empezar
+  a recibir importes.
 - Si prefieres **no exponer tu direccion**, usa un enlace de donate propio
   (por ejemplo `paypal.me/tahelromero`) y no publiques billeteras personales
   en issues.
