@@ -7,7 +7,7 @@
 >
 > - **Este proyecto no tiene ninguna relación con MiniMax.** No está afiliado, respaldado, patrocinado ni aprobado por MiniMax ni por ninguna de sus empresas o socios.
 > - Es una **contribución de la comunidad** al proyecto MiniMax Code, hecha por quienes lo usan, para quienes lo usan.
-> - **El software se ofrece "tal cual"**, sin garantía de ningún tipo, expresa o implícita, incluidos但不对其实用性或适用性做任何承诺。
+> - **El software se ofrece "tal cual"**, sin garantia de ningun tipo, expresa o implicita, y sin garantia de que sirva para un proposito determinado.
 > - **Exoneración de responsabilidad**: los mantenedores y los colaboradores de este repositorio no responden por ningún daño directo o indirecto derivado de la instalación, el uso o la modificación del software, ni por la pérdida de datos o de la cuenta.
 > - Cada usuario es responsable de leer y aceptar los **términos de uso de MiniMax** aplicables al software propietario que aquí se empaqueta.
 > - **MiniMax Code es © MiniMax** y es software propietario: este repositorio publica únicamente las *herramientas* de empaquetado (MIT). Ver [`NOTICE.md`](NOTICE.md).
@@ -183,7 +183,7 @@ La **moderación la hacemos nosotros**, los mantenedores del repositorio:
 - Cerramos o rechazamos propuestas con una explicación clara cuando no encajan
   en el proyecto, no cuando simplemente discrepamos.
 - Si alguien quiere asumir parte de la moderación, basta con decirlo en un
-  issue:越 el proyecto crece, más manos hacen falta.
+  issue: a medida que el proyecto crece, mas manos hacen falta.
 
 Gracias a cada persona que mande un parche.
 
