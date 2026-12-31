@@ -24,6 +24,20 @@ Si tu Contributions toca el payload, el cambio debe ser **una patch sobre el
 paquete oficial**, reproducible desde `scripts/build.sh`, nunca una copia de
 los archivos proprietary.
 
+## Moderación
+
+**Este proyecto es abierto a la contribución de cualquiera.** No se requiere
+invitación, cuenta asociada ni empresa detrás de la propuesta.
+
+Los mantenedores (hoy, Tahel Romero Casanova) moderamos el repositorio:
+
+- Revisamos pull requests e issues y mantenemos el backlog legible.
+- Aceptamos lo que respeta el alcance: herramientas de empaquetado, docs y
+  tests, sin código propietario de MiniMax ni binarios commiteados.
+- Rechazamos o cerramos con una explicación cuando una propuesta se sale del
+  alcance, no cuando discrepamos de ella.
+- Quien quiera ayudar a moderar puede decirlo en un issue y se le da acceso.
+
 ## Flujo
 
 1. `fork` + rama desde `main`.

@@ -29,8 +29,12 @@ while [ $# -gt 0 ]; do
 done
 
 TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
+  # Reuse the token of an already authenticated gh CLI.
+  TOKEN="$(gh auth token 2>/dev/null || true)"
+fi
 if [ -z "$TOKEN" ]; then
-  die "set GITHUB_TOKEN (or GH_TOKEN) before running this script"
+  die "no token: set GITHUB_TOKEN, or authenticate with 'gh auth login'"
 fi
 
 API="https://api.github.com"
@@ -84,7 +88,7 @@ printf '#!/bin/sh\ncase "$1" in *Username*) echo x-access-token ;; *) printf "%s
 export GIT_ASKPASS="$ASKPASS" GITHUB_TOKEN="$TOKEN" GIT_TERMINAL_PROMPT=0
 
 log "pushing the source to main"
-git push -f "https://github.com/$OWNER/$REPO_NAME.git" "HEAD:refs/heads/main"
+git push -u "https://github.com/$OWNER/$REPO_NAME.git" "HEAD:refs/heads/main"
 
 if [ "$PAGES" = "true" ] && [ -d "$ROOT/apt-repo" ]; then
   log "deploying the APT repository to the gh-pages branch"
@@ -102,7 +106,7 @@ if [ "$PAGES" = "true" ] && [ -d "$ROOT/apt-repo" ]; then
   ( cd "$PAGES_DIR/repo" && git init -q && git add -A \
     && git -c user.name="Tahel Romero Casanova" -c user.email="tahel.romero@gmail.com" \
        commit -q -m "docs: publica el repositorio APT" \
-    && git push -f "$GITHUB_TOKEN_URL" HEAD:refs/heads/gh-pages 2>/dev/null || true )
+    && git push -f "https://github.com/$OWNER/$REPO_NAME.git" HEAD:refs/heads/gh-pages )
   rm -rf "$PAGES_DIR"
 fi
 

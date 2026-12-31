@@ -1,9 +1,23 @@
 # NOTICE
 
-## Autoría
+## Autoría y exoneración de responsabilidad
 
 Las herramientas de este repositorio fueron creadas y son mantenidas por
-**Tahel Romero Casanova** (<tahel.romero@gmail.com>).
+**Tahel Romero Casanova** (<tahel.romero@gmail.com>), como contribución de la
+comunidad al proyecto MiniMax Code.
+
+Este proyecto **no está afiliado, respaldado, patrocinado ni aprobado por
+MiniMax**. Es una contribución independiente de usuarios para usuarios.
+
+El software se distribuye **"tal cual"**, sin garantía de ningún tipo. Los
+mantenedores y los colaboradores **no responden** por ningún daño directo o
+indirecto derivado del uso, la instalación o la modificación del software,
+incluidos la pérdida de datos, la interruption del servicio o el acceso no
+autorizado a cuentas. La responsabilidad recae enteramente en quien decide
+instalarlo y usarlo.
+
+Quien use este repositorio es responsable de leer y aceptar los términos de uso
+de MiniMax para el software propietario que aquí se empaqueta.
 
 ## Software attribution
 

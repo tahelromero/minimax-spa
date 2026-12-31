@@ -2,8 +2,17 @@
 
 **Port no oficial de [MiniMax Code](https://agent.minimax.io) a Linux, con la interfaz en español (castellano) y un repositorio APT firmado** para instalarlo con `apt install`.
 
-> [!IMPORTANT]
-> Proyecto **no oficial**, sin afiliación con MiniMax. **MiniMax Code es © MiniMax** y es software propietario: este repositorio publica solo las *herramientas* de empaquetado (MIT). Lee [`NOTICE.md`](NOTICE.md) antes de redistribuir los binarios.
+> [!CAUTION]
+> ### Aviso legal
+>
+> - **Este proyecto no tiene ninguna relación con MiniMax.** No está afiliado, respaldado, patrocinado ni aprobado por MiniMax ni por ninguna de sus empresas o socios.
+> - Es una **contribución de la comunidad** al proyecto MiniMax Code, hecha por quienes lo usan, para quienes lo usan.
+> - **El software se ofrece "tal cual"**, sin garantía de ningún tipo, expresa o implícita, incluidos但不对其实用性或适用性做任何承诺。
+> - **Exoneración de responsabilidad**: los mantenedores y los colaboradores de este repositorio no responden por ningún daño directo o indirecto derivado de la instalación, el uso o la modificación del software, ni por la pérdida de datos o de la cuenta.
+> - Cada usuario es responsable de leer y aceptar los **términos de uso de MiniMax** aplicables al software propietario que aquí se empaqueta.
+> - **MiniMax Code es © MiniMax** y es software propietario: este repositorio publica únicamente las *herramientas* de empaquetado (MIT). Ver [`NOTICE.md`](NOTICE.md).
+
+Antes de instalar, ten en cuenta que esto es una contribucion de la comunidad: el proyecto se publica tal cual, sin garantia, y bajo la responsabilidad de quien decide usarlo.
 
 - **Port a Linux**: el payload oficial (Electron + `app.asar`) se reutiliza tal cual bajo el runtime de Electron para Linux; los addons nativos se recompilan y **se verifican** antes de publicar.
 - **Interfaz en español**: el port siembra el idioma del sistema y la app arranca en castellano.
@@ -161,9 +170,22 @@ docs/HOSTING.md             Opciones de hosting del repositorio APT
 
 ## Contribuir
 
-El proyecto acepta contribuciones de terceros: correcciones del pipeline,
-soporte para nuevas distribuciones o arquitecturas, mejoras del repositorio
-APT y documentacion.
+**Cualquiera puede contribuir y mejorarlo.** No hace falta invitación, ni cuenta,
+ni empresa asociada, ni permiso previo: el repositorio es público y todas las
+issues y pull requests están abiertas.
+
+La **moderación la hacemos nosotros**, los mantenedores del repositorio:
+
+- Revisamos los pull requests y respondemos a las issues.
+- Aceptamos contribuciones de cualquier origen mientras que respeten el alcance
+  del proyecto (herramientas de empaquetado, sin código propietario de
+  MiniMax).
+- Cerramos o rechazamos propuestas con una explicación clara cuando no encajan
+  en el proyecto, no cuando simplemente discrepamos.
+- Si alguien quiere asumir parte de la moderación, basta con decirlo en un
+  issue:越 el proyecto crece, más manos hacen falta.
+
+Gracias a cada persona que mande un parche.
 
 - [Guía de contribución](CONTRIBUTING.md)
 - [Código de conducta](CODE_OF_CONDUCT.md)
