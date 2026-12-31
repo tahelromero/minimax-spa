@@ -1,0 +1,8 @@
+build/
+dist/
+apt-repo/
+.gnupg/
+*.deb
+*.rpm
+*.dmg
+*.part

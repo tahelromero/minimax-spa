@@ -1,0 +1,101 @@
+name: build and publish
+
+on:
+  schedule:
+    # every 6 hours, matching the upstream release cadence
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Upstream version to build (empty = latest)'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'packaging/**'
+      - 'vendor/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minimax-code-linux-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install 7-Zip, nfpm and the rest of the toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full xz-utils perl python3 g++ make curl
+          # 7zz >= 24.01 is required for the XZ-compressed upstream DMG
+          curl -fsSL -o /tmp/7z.tar.xz https://www.7-zip.org/a/7z2600-linux-x64.tar.xz
+          sudo tar -xJf /tmp/7z.tar.xz -C /usr/local/bin 7zz
+          sudo curl -fsSL -o /tmp/nfpm.tar.gz \
+            https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+          sudo tar -xzf /tmp/nfpm.tar.gz -C /usr/local/bin nfpm
+          sudo chmod +x /usr/local/bin/nfpm
+          7zz | head -2
+          nfpm --version | head -1
+
+      - name: Build the packages
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            ./scripts/build.sh "$VERSION"
+          else
+            ./scripts/build.sh
+          fi
+
+      - name: Upload the .deb and .rpm
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.deb
+            dist/*.rpm
+            dist/checksums_*.txt
+          fail_on_unmatched_files: false
+          generate_release_notes: true
+
+  apt-repo:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download the built packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Generate the signed APT repository
+        env:
+          GNUPGHOME: ${{ runner.temp }}/gnupg
+        run: |
+          mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHAME"
+          # The signing key must be provided as a repository secret
+          # (base64 armored private key) - it is never stored in the repo.
+          echo "${{ secrets.APT_SIGNING_KEY }}" | base64 -d > "$GNUPGHOME/secret.key"
+          gpg --batch --import "$GNUPGHOME/secret.key"
+          apt-get install -y apt-utils
+          FPR="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+          ./scripts/apt-repo.sh --out apt-repo --sign-key "$FPR"
+      - name: Publish the repository to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./apt-repo
+          publish_branch: gh-pages

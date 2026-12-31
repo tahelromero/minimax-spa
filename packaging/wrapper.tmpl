@@ -1,0 +1,21 @@
+#!/bin/sh
+# /usr/bin/${PKG_NAME} — launcher wrapper for the converted desktop app.
+#
+# On first run it seeds the desktop config with the system locale so the UI
+# matches the user's language (es -> Español, en -> English, ...).
+set -e
+PREFIX="${INSTALL_PREFIX}"
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/MiniMax"
+CONFIG="$CONFIG_DIR/minimax-agent-config.json"
+if [ ! -f "$CONFIG" ]; then
+  mkdir -p "$CONFIG_DIR" 2>/dev/null || true
+  CODE="$(printf '%s' "${LC_ALL:-${LC_MESSAGES:-${LANG:-en_US.UTF-8}}}" | cut -d. -f1 | cut -d_ -f1 | tr 'A-Z' 'a-z')"
+  case "$CODE" in
+    es|en|zh|ru|de|fr|it|ja|ko|pl|pt|tr|fi|nb|cs|vi|id|th) ;;
+    *) CODE="en" ;;
+  esac
+  printf '{"config":{"language":"%s"}}\n' "$CODE" > "$CONFIG" 2>/dev/null || true
+fi
+
+exec "$PREFIX/start.sh" "$@"

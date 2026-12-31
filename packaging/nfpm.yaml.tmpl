@@ -1,0 +1,74 @@
+name: ${PKG_NAME}
+arch: "${NFPM_ARCH}"
+platform: linux
+version: "${VERSION}"
+release: 1
+epoch: 0
+section: devel
+priority: optional
+maintainer: "MiniMax Code Linux APT <alejandra.romero.sindoni@gmail.com>"
+description: |
+  MiniMax Code - AI coding agent for Linux (unofficial packaging).
+  .
+  Unofficial repackaging of MiniMax's official macOS build. The desktop app
+  is Electron-based, so its cross-platform payload (app.asar and the bundled
+  agent runtime) is reused verbatim and executed under the matching Linux
+  Electron runtime, with the Linux native addons rebuilt from upstream
+  sources. MiniMax Code is (c) MiniMax; this repository ships only the
+  packaging tooling, which is MIT licensed.
+  .
+  Official site: https://agent.minimax.io
+vendor: "MiniMax (packaged unofficially)"
+homepage: "https://agent.minimax.io"
+license: "Proprietary"
+
+deb:
+  fields:
+    Source: "https://agent.minimax.io"
+    X-Upstream-Version: "${VERSION}"
+    X-Upstream-Electron: "${ELECTRON_VERSION}"
+  compression: xz
+
+rpm:
+  group: Development/Tools
+
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0 | libgtk-3-0t64
+      - libnotify4
+      - libnss3
+      - libxss1
+      - libxtst6
+      - libasound2 | libasound2t64
+      - libsecret-1-0
+      - libatspi2.0-0 | libatspi2.0-0t64
+      - libgbm1
+      - xdg-utils
+  rpm:
+    depends:
+      - gtk3
+      - libnotify
+      - nss
+      - libXScrnSaver
+      - libXtst
+      - alsa-lib
+      - libsecret
+      - at-spi2-atk
+      - mesa-libgbm
+      - xdg-utils
+
+contents:
+  - src: build/payload
+    dst: ${INSTALL_PREFIX}
+  - src: build/wrapper
+    dst: /usr/bin/${PKG_NAME}
+  - src: build/${PKG_NAME}.desktop
+    dst: /usr/share/applications/${PKG_NAME}.desktop
+  - src: packaging/icons/${PKG_NAME}/hicolor
+    dst: /usr/share/icons/hicolor
+
+scripts:
+  postinstall: build/scripts/postinst
+  preremove: build/scripts/prerm
+  postremove: build/scripts/postrm
