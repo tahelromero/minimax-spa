@@ -213,7 +213,7 @@ desarrollo) se puede sostener con una aportacion:
 | Via | Detalle |
 | --- | --- |
 | PayPal | [paypal.me/tahelromero](https://paypal.me/tahelromero) |
-| USDT | BEP20 (BNB Smart Chain): `PENDIENTE_DIRECCION_BEP20` |
+| USDT | BEP20 (BNB Smart Chain): `0x4a8276c25aa93917cac758ec9d199166ab12ce88` |
 
 **Que financian**: el tiempo de desarrollo y la infraestructura (CI y espejo
 del repositorio APT). **No** financian la licencia de MiniMax Code, que es
