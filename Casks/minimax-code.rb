@@ -1,7 +1,7 @@
 cask "minimax-code" do
   version "3.1.31"
-  url "https://github.com/OWNER/minimax-spa/releases/download/minimax-code-v#{version}/minimax-code_#{version}_amd64.deb",
-      verified: "github.com/OWNER/minimax-spa/releases/download/minimax-code-v#{version}/checksums_minimax-code_#{version}_amd64.txt"
+  url "https://github.com/tahelromero/minimax-spa/releases/download/minimax-code-v#{version}/minimax-code_#{version}_amd64.deb",
+      verified: "github.com/tahelromero/minimax-spa/releases/download/minimax-code-v#{version}/checksums_minimax-code_#{version}_amd64.txt"
 
   name "MiniMax Code"
   desc "Agente de programación con IA de MiniMax (paquete Linux no oficial)"

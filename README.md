@@ -47,11 +47,11 @@ Antes de instalar, ten en cuenta que esto es una contribucion de la comunidad: e
 
 ```bash
 # Clave pública del repositorio
-curl -fsSL https://<TU-USUARIO>.github.io/minimax-spa/keys/minimax-code-archive-keyring.asc \
+curl -fsSL https://tahelromero.github.io/minimax-spa/keys/minimax-code-archive-keyring.asc \
   | sudo tee /etc/apt/keyrings/minimax-code-archive-keyring.asc >/dev/null
 
 # Fuente del repositorio
-echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://<TU-USUARIO>.github.io/minimax-spa stable main' \
+echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://tahelromero.github.io/minimax-spa stable main' \
   | sudo tee /etc/apt/sources.list.d/minimax-code.list
 
 # Instalar
@@ -83,7 +83,7 @@ En otras distribuciones con `rpm` los nombres de las librerías difieren: instal
 Este repo incluye un *cask* para Homebrew:
 
 ```bash
-brew install --cask <TU-USUARIO>/minimax-spa/minimax-code
+brew install --cask tahelromero/minimax-spa/minimax-code
 ```
 
 Equivale a `apt install` del `.deb`; el cask vive en [`Casks/minimax-code.rb`](Casks/minimax-code.rb) y apunta al `.deb` del release publicado.
@@ -109,7 +109,7 @@ Cada versión publicada genera un release con un instalador por plataforma:
 Además, el repositorio APT firmado se publica en la rama `gh-pages` y queda disponible en:
 
 ```text
-https://<TU-USUARIO>.github.io/minimax-spa/
+https://tahelromero.github.io/minimax-spa/
 ```
 
 **Seguimiento de actualizaciones**: `.github/workflows/build.yml` consulta el manifiesto oficial cada 6 horas; si hay una versión nueva, reconstruye y publica el release. La clave de firma se inyecta como secreto `APT_SIGNING_KEY` del repositorio.
@@ -119,7 +119,7 @@ https://<TU-USUARIO>.github.io/minimax-spa/
 Requisitos: `curl`, 7-Zip ≥ 24.01 (`7zz` o `7z`), `perl`, `python3`, `node`/`npm`, `g++`, `make`, `go` (opcional, para el cliente *session-transfer*) y `nfpm`.
 
 ```bash
-git clone https://github.com/<TU-USUARIO>/minimax-spa.git && cd minimax-spa
+git clone https://github.com/tahelromero/minimax-spa.git && cd minimax-spa
 
 ./scripts/build.sh                 # última versión publicada
 ./scripts/build.sh 3.1.31          # versión concreta
