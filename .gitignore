@@ -2,6 +2,8 @@ build/
 dist/
 apt-repo/
 .gnupg/
+vendor/build/
+vendor/dist/
 *.deb
 *.rpm
 *.dmg
