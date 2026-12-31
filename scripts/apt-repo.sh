@@ -114,11 +114,13 @@ if [ -n "$FLAT_DIR" ]; then
     "$OUT/dists/$DIST_NAME/$COMPONENTS/binary-amd64/Packages" > "$FLAT_DIR/Packages"
   gzip -9kf "$FLAT_DIR/Packages"
 
+  # NOTE: the redirect target must be relative to the directory we cd into,
+  # otherwise it resolves against the new working directory twice.
   ( cd "$FLAT_DIR" && apt-ftparchive \
       -o "APT::FTPArchive::Release::Suite=$SUITE" \
       -o "APT::FTPArchive::Release::Codename=$CODENAME" \
       -o "APT::FTPArchive::Release::Architectures=$ARCHES" \
-      release . > "$FLAT_DIR/Release" )
+      release . > Release )
 
   if [ -n "$SIGN_KEY" ]; then
     gpg --batch --yes --local-user "$SIGN_KEY" --clearsign \

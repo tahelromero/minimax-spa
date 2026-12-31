@@ -88,7 +88,7 @@ fi
 # --- push the source ------------------------------------------------------
 ASKPASS="$(mktemp)"
 chmod 700 "$ASKPASS"
-printf '#!/bin/sh\ncase "$1" in *Username*) echo x-access-token ;; *) printf "%s\\n" "$GITHUB_TOKEN" ;; esac\n' > "$ASKPASS"
+printf '#!/bin/sh\ncase "$1" in *Username*) echo x-access-token ;; *) echo "$GITHUB_TOKEN" ;; esac\n' > "$ASKPASS"
 export GIT_ASKPASS="$ASKPASS" GITHUB_TOKEN="$TOKEN" GIT_TERMINAL_PROMPT=0
 
 log "pushing the source to main"

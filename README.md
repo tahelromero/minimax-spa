@@ -27,7 +27,7 @@ Antes de instalar, ten en cuenta que esto es una contribucion de la comunidad: e
 
 - **Port a Linux**: el payload oficial (Electron + `app.asar`) se reutiliza tal cual bajo el runtime de Electron para Linux; los addons nativos se recompilan y **se verifican** antes de publicar.
 - **Interfaz en español**: el port siembra el idioma del sistema y la app arranca en castellano.
-- **Publicación por plataforma**: cada release trae el instalador de cada formato (`.deb` para Debian/Ubuntu, `.rpm` para Fedora/RHEL) más el repositorio APT firmado en `gh-pages`.
+- **Publicación por plataforma**: cada release trae el instalador de cada formato (`.deb` para Debian/Ubuntu, `.rpm` para Fedora/RHEL) más el **repositorio APT firmado**, servido desde un release rodante (`apt`).
 - **Seguimiento de upstream**: el CI revisa cada 6 h si MiniMax publicó una versión nueva y reconstruye solo si corresponde.
 
 ## Estado del port
@@ -47,17 +47,23 @@ Antes de instalar, ten en cuenta que esto es una contribucion de la comunidad: e
 
 ```bash
 # Clave pública del repositorio
-curl -fsSL https://tahelromero.github.io/minimax-spa/keys/minimax-code-archive-keyring.asc \
+curl -fsSL https://github.com/tahelromero/minimax-spa/releases/download/apt/minimax-code-archive-keyring.asc \
   | sudo tee /etc/apt/keyrings/minimax-code-archive-keyring.asc >/dev/null
 
-# Fuente del repositorio
-echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://tahelromero.github.io/minimax-spa stable main' \
+# Fuente del repositorio (repositorio plano: el indice y los .deb estan juntos)
+echo 'deb [signed-by=/etc/apt/keyrings/minimax-code-archive-keyring.asc] https://github.com/tahelromero/minimax-spa/releases/download/apt/ ./' \
   | sudo tee /etc/apt/sources.list.d/minimax-code.list
 
 # Instalar
 sudo apt update
 sudo apt install minimax-code
 ```
+
+> El repositorio vive en el release rodante [`apt`](https://github.com/tahelromero/minimax-spa/releases/tag/apt),
+> en **formato plano**: el índice (`Packages`, `Release`, `InRelease`) y los paquetes
+> (`.deb`, `.rpm`) están en el mismo directorio, que es una URL estable. Es la
+> única forma de servir un repositorio apt desde GitHub: una rama de git no
+> admite archivos de más de 100 MB y el `.deb` pesa unos 330 MB.
 
 La versión que publica este repo es `3.1.31-1+local1`, que ordena **por encima** de la del paquete comunitario (`3.1.31-1`): `apt install` lo reemplaza sin desinstalar nada.
 
@@ -106,11 +112,7 @@ Cada versión publicada genera un release con un instalador por plataforma:
 | `minimax-code-<versión>.x86_64.rpm` | Fedora, RHEL, openSUSE |
 | `checksums_minimax-code_<versión>_amd64.txt` | sums SHA-256 de verificación |
 
-Además, el repositorio APT firmado se publica en la rama `gh-pages` y queda disponible en:
-
-```text
-https://tahelromero.github.io/minimax-spa/
-```
+Además hay un release rodante, [`apt`](https://github.com/tahelromero/minimax-spa/releases/tag/apt), que **es** el repositorio APT: índice firmado y pool en el mismo directorio. El CI lo regenera y lo republica en cada versión nueva.
 
 **Seguimiento de actualizaciones**: `.github/workflows/build.yml` consulta el manifiesto oficial cada 6 horas; si hay una versión nueva, reconstruye y publica el release. La clave de firma se inyecta como secreto `APT_SIGNING_KEY` del repositorio.
 
