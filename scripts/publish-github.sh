@@ -40,6 +40,23 @@ log "resolving the authenticated user"
 OWNER="$(curl -fsS "${auth[@]}" "$API/user" | python3 -c 'import json,sys;print(json.load(sys.stdin)["login"])')"
 log "owner: $OWNER"
 
+# The documentation and the Homebrew cask carry placeholders for the
+# account that will host the repository. Resolve them before publishing so the
+# pushed README shows the real install commands.
+log "resolving the documentation placeholders for $OWNER"
+PLACEHOLDER_FILES="$(grep -rl -e '<TU-USUARIO>' -e 'OWNER/' README.md docs Casks 2>/dev/null || true)"
+if [ -n "$PLACEHOLDER_FILES" ]; then
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    sed -i -e "s|<TU-USUARIO>|$OWNER|g" \
+           -e "s@github.com/OWNER/@github.com/$OWNER/@g" \
+           -e "s@OWNER/@$OWNER/@g" "$f"
+    log "  updated $f"
+  done <<< "$PLACEHOLDER_FILES"
+  git add -A
+  git -c commit.gpgsign=false commit -q -m "docs: URLs del repositorio para $OWNER" || true
+fi
+
 log "ensuring the repository $OWNER/$REPO_NAME exists"
 status="$(curl -sS -o /tmp/mcl-repo.json -w '%{http_code}' "${auth[@]}" "$API/repos/$OWNER/$REPO_NAME")"
 if [ "$status" = "404" ]; then

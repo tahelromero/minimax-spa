@@ -41,7 +41,7 @@ jobs:
           # 7zz >= 24.01 is required for the XZ-compressed upstream DMG
           curl -fsSL -o /tmp/7z.tar.xz https://www.7-zip.org/a/7z2600-linux-x64.tar.xz
           sudo tar -xJf /tmp/7z.tar.xz -C /usr/local/bin 7zz
-          sudo curl -fsSL -o /tmp/nfpm.tar.gz \
+          curl -fsSL -o /tmp/nfpm.tar.gz \
             https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
           sudo tar -xzf /tmp/nfpm.tar.gz -C /usr/local/bin nfpm
           sudo chmod +x /usr/local/bin/nfpm
@@ -49,6 +49,7 @@ jobs:
           nfpm --version | head -1
 
       - name: Build the packages
+        id: build
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -57,16 +58,33 @@ jobs:
           else
             ./scripts/build.sh
           fi
+          # The release tag and the artifact URLs follow this scheme, so the
+          # Homebrew cask can point at a stable download URL.
+          echo "version=$(cat dist/VERSION)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload the .deb and .rpm
+      - name: Upload the build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/checksums_*.txt
+          if-no-files-found: error
+
+      - name: Publish the .deb and .rpm as a release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: minimax-code-v${{ steps.build.outputs.version }}
+          name: MiniMax Code ${{ steps.build.outputs.version }} (unofficial Linux build)
           files: |
             dist/*.deb
             dist/*.rpm
             dist/checksums_*.txt
-          fail_on_unmatched_files: false
-          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Paquetes Linux no oficiales de MiniMax Code, generados desde el build oficial.
+            Instalación via APT: https://github.com/${{ github.repository_owner }}/${{ github.event.repository.name }}
 
   apt-repo:
     needs: build
@@ -80,18 +98,19 @@ jobs:
       - name: Download the built packages
         uses: actions/download-artifact@v4
         with:
+          name: packages
           path: dist
       - name: Generate the signed APT repository
         env:
           GNUPGHOME: ${{ runner.temp }}/gnupg
         run: |
-          mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHAME"
-          # The signing key must be provided as a repository secret
-          # (base64 armored private key) - it is never stored in the repo.
+          mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
+          # The signing key is injected as a repository secret (base64 armored
+          # private key); it is never stored in the repository.
           echo "${{ secrets.APT_SIGNING_KEY }}" | base64 -d > "$GNUPGHOME/secret.key"
           gpg --batch --import "$GNUPGHOME/secret.key"
-          apt-get install -y apt-utils
-          FPR="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+          sudo apt-get install -y apt-utils
+          FPR=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
           ./scripts/apt-repo.sh --out apt-repo --sign-key "$FPR"
       - name: Publish the repository to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
